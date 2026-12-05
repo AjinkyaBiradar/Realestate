@@ -1,7 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState } from "react";
+import ResponsiveImage from "@/components/ui/ResponsiveImage";
+import type { ManagedImageSrc } from "@/lib/imageManifest";
 
 interface VillaTypology {
   id: string;
@@ -10,7 +11,7 @@ interface VillaTypology {
   area: string;
   cantilever: string;
   price: string;
-  img: string;
+  img: ManagedImageSrc;
   tag: string;
   description: string;
   specs: {
@@ -117,14 +118,14 @@ export default function VillaTypologySelector() {
       <div className="typology-body">
         {/* Visual Showcase Card */}
         <div className="typology-visual">
-          <img
+          <ResponsiveImage
             src={current.img}
             alt={current.name}
+            sizes="(max-width: 960px) 100vw, 55vw"
             className="typology-img"
-            loading="lazy"
             onError={(e) => {
               // Fallback to hero image if 3rd aerial is still processing
-              (e.target as HTMLImageElement).src = "/assets/img/futuristic_villa_hero.webp";
+              (e.target as HTMLImageElement).src = "/assets/img/futuristic_villa_hero-1376w.webp";
             }}
           />
           <div className="typology-visual__overlay">
@@ -153,7 +154,7 @@ export default function VillaTypologySelector() {
 
           {/* CTA Actions */}
           <div className="typology-actions">
-            <a href="#zayavka" className="btn typology-cta">
+            <a href="#enquiry" className="btn typology-cta">
               Request Villa Blueprint &amp; Pricing Brief
             </a>
             <a href="#plan" className="btn btn--ghost typology-ghost">

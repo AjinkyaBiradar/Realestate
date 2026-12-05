@@ -25,15 +25,16 @@
   var HERO = {
     FLY_END: 0.88,   // fraction of pin for fly-around
     TAU: 0.16,       // snappy time constant, eliminates input lag
-    EAGER: 24,       // preload frames immediately
+    EAGER: 1,        // load only frame 0 initially; rest on scroll
   };
 
   function initHero() {
     var canvas = $('#heroCanvas'), poster = $('#heroPoster'), hero = $('#hero');
     if (!canvas || !hero) return;
+    // Static poster fallback on mobile & reduced-motion for instant LCP and low TBT
+    if (REDUCED || innerWidth < 768) return;
     var ctx = canvas.getContext('2d', { alpha: false });
-    // Always load crisp full-resolution 2560x1440 frames on desktop and tablets
-    var light = innerWidth < 640;
+    if (!ctx) return;
 
     // Литерал пути НЕ инлайнить в fetch: build_assets.py подставляет в него
     // хэш-имя манифеста побайтовой заменой. slice(7) снимает префикс 'assets/'.
@@ -60,16 +61,20 @@
         function ok() { imgs[i] = im; ready[i] = 1; if (shown < 0) draw(0); }
         im.src = dir + String(i).padStart(4, '0') + '.webp' + (man.v ? '?v=' + man.v : '');
       }
-      for (var i = 0; i < Math.min(HERO.EAGER, n); i++) load(i);
-
       var next = HERO.EAGER;
+      var pumping = false;
       function pump() {
-        if (paused) return;
+        if (paused || next >= n) { pumping = false; return; }
+        pumping = true;
         var budget = 3;
         while (budget-- > 0 && next < n) load(next++);
         if (next < n) setTimeout(pump, 90);
+        else pumping = false;
       }
-      setTimeout(pump, 320);
+      var scheduleIdle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 1200); };
+      scheduleIdle(function () {
+        for (var i = 0; i < Math.min(HERO.EAGER, n); i++) load(i);
+      });
 
       // прогресс скролла 0..1 → индекс кадра ПО ВРЕМЕНИ ролика.
       // Кадры отобраны по движению (это убирает рывки), а раскладываются по настоящему
@@ -83,12 +88,12 @@
       }
 
       function fit() {
-        var dpr = Math.max(window.devicePixelRatio || 1, 1.5);
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         var r = canvas.getBoundingClientRect();
         var rw = r.width || window.innerWidth || 1920;
         var rh = r.height || window.innerHeight || 1080;
-        var w = Math.max(2560, Math.round(rw * dpr));
-        var h = Math.max(1440, Math.round(rh * dpr));
+        var w = Math.round(rw * dpr);
+        var h = Math.round(rh * dpr);
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
@@ -154,11 +159,12 @@
         if (!handed && -r.top > 2) {
           handed = true; current = yoyoI;
           var hint = $('#heroHint'); if (hint) hint.style.opacity = '0';
+          if (!pumping && next < n) pump();
         }
         target = posToIndex(p);
         // докачку — на паузу, когда герой ушёл с экрана
         var off = r.bottom < -200;
-        if (off !== paused) { paused = off; if (!paused) pump(); }
+        if (off !== paused) { paused = off; if (!paused && handed && !pumping && next < n) pump(); }
       }
       addEventListener('scroll', onScroll, { passive: true });
       addEventListener('resize', function () { fit(); draw(current); }, { passive: true });
@@ -428,7 +434,7 @@
       // Строится в JS, поэтому в слепок структуры не попадает — закрыто axe и smoke.
       var h = document.createElement('h3'); h.textContent = t[0];
       var p = document.createElement('p'); p.textContent = t[1];
-      var a = document.createElement('a'); a.href = '#zayavka';
+      var a = document.createElement('a'); a.href = '#enquiry';
       a.textContent = MSG.seeLive;
       var x = document.createElement('button');
       x.type = 'button'; x.className = 'hs-x'; x.setAttribute('aria-label', MSG.close);
@@ -619,6 +625,19 @@
     // страницы на каждый кадр (page.screenshot ждёт стабильной картинки).
     window.__resume3d = function () { if (EXT) EXT.resume(); if (INT) INT.resume(); };
     window.__scene3d = function () { return { mode: mode, ready: !!(EXT || INT) }; };
+
+    // Pause WebGL render loop when off-screen and dispose on pagehide
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        var visible = entries.some(function (e) { return e.isIntersecting; });
+        if (visible) window.__resume3d();
+        else window.__pause3d();
+      }, { threshold: 0.02 }).observe(studio);
+    }
+    addEventListener('pagehide', function () {
+      if (EXT) { EXT.stop(); EXT = null; }
+      if (INT) { INT.stop(); INT = null; }
+    });
   }
 
   /* Мост «план → сцена»: клик по комнате на чертеже переводит сцену внутрь и ставит
@@ -1177,30 +1196,41 @@
     // PMREM и первый рендер стоят десятки миллисекунд главного потока, и на загрузке
     // они целиком уезжают в TBT — при том что до 3D человек ещё не доскроллил.
     var started = false;
-    function start3d() {
-      if (started) return;
-      started = true;
-      if (window.AV3D) initStudio();
-      else addEventListener('av3d:ready', initStudio, { once: true });
-    }
-    var sec = document.getElementById('studio');
-    if (sec && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (es, o) {
-        if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); start3d(); }
-      }, { rootMargin: '150% 0px' }).observe(sec);
-    } else {
-      start3d();
-    }
-
-    // Движок мог не догрузиться — офлайн, блокировщик, обрыв. Ловим ошибку загрузки
-    // самого файла, а не ждём таймаута: иначе на месте 3D минуту висит пустая сцена.
     function fallback() {
       var s = $('#studio3d');
       if (s && !window.AV3D) { s.classList.add('is-fallback'); started = true; }
     }
-    var tag = document.querySelector('script[src*="av3d"]');
-    if (tag) tag.addEventListener('error', fallback);
-    setTimeout(fallback, 4000);   // подстраховка на случай тихого зависания
+    function start3d() {
+      if (started) return;
+      started = true;
+      if (REDUCED || innerWidth < 768) {
+        fallback();
+        return;
+      }
+      if (window.AV3D) {
+        initStudio();
+        return;
+      }
+      var script = document.createElement('script');
+      script.src = ASSETS + 'av3d.ef23d546.js';
+      script.async = true;
+      script.addEventListener('load', function () {
+        if (window.AV3D) initStudio();
+        else fallback();
+      }, { once: true });
+      script.addEventListener('error', fallback, { once: true });
+      document.body.appendChild(script);
+    }
+    var sec = document.getElementById('studio');
+    if (REDUCED || innerWidth < 768) {
+      fallback();
+    } else if (sec && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es, o) {
+        if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); start3d(); }
+      }, { rootMargin: '400px 0px' }).observe(sec);
+    } else {
+      start3d();
+    }
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot);
   else boot();

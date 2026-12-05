@@ -1,43 +1,30 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Respect user reduced-motion preference
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Skip Lenis on mobile or when user prefers reduced motion
+    if (
+      window.innerWidth < 768 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
-    const lenis = new Lenis({
-      duration: 0.9,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.15,
-      touchMultiplier: 1.2,
-    });
-
-    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
-
-    const observer = new MutationObserver(() => {
-      if (document.documentElement.style.overflow === "hidden") {
-        lenis.stop();
-      } else {
-        lenis.start();
-      }
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    const animId = requestAnimationFrame(raf);
+    let cancelled = false;
+    let animId = 0;
+    let lenisInstance: {
+      raf: (t: number) => void;
+      stop: () => void;
+      start: () => void;
+      scrollTo: (target: HTMLElement, opts: { offset: number; duration: number }) => void;
+      destroy: () => void;
+    } | null = null;
+    let observer: MutationObserver | null = null;
 
     function handleClick(e: MouseEvent) {
+      if (!lenisInstance) return;
       const target = (e.target as HTMLElement).closest("a");
       if (!target) return;
       const href = target.getAttribute("href");
@@ -45,20 +32,60 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         const el = document.querySelector(href);
         if (el) {
           e.preventDefault();
-          lenis.scrollTo(el as HTMLElement, { offset: -70, duration: 1.0 });
+          lenisInstance.scrollTo(el as HTMLElement, { offset: -70, duration: 1.0 });
         }
       }
     }
-    document.addEventListener("click", handleClick);
+
+    const schedule =
+      window.requestIdleCallback || ((cb: () => void) => window.setTimeout(cb, 800));
+
+    schedule(async () => {
+      const { default: Lenis } = await import("lenis");
+      if (cancelled) return;
+
+      const lenis = new Lenis({
+        duration: 0.9,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1.15,
+        touchMultiplier: 1.2,
+      });
+
+      lenisInstance = lenis;
+      (window as unknown as { __lenis?: typeof lenis }).__lenis = lenis;
+
+      observer = new MutationObserver(() => {
+        if (document.documentElement.style.overflow === "hidden") {
+          lenis.stop();
+        } else {
+          lenis.start();
+        }
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+
+      function raf(time: number) {
+        lenis.raf(time);
+        animId = requestAnimationFrame(raf);
+      }
+      animId = requestAnimationFrame(raf);
+
+      document.addEventListener("click", handleClick);
+    });
 
     return () => {
-      cancelAnimationFrame(animId);
+      cancelled = true;
+      if (animId) cancelAnimationFrame(animId);
       document.removeEventListener("click", handleClick);
-      observer.disconnect();
-      lenis.destroy();
+      observer?.disconnect();
+      lenisInstance?.destroy();
     };
   }, []);
 
   return <>{children}</>;
 }
-

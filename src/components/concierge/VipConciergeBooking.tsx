@@ -41,11 +41,12 @@ export default function VipConciergeBooking() {
   const [fullName, setFullName] = useState<string>("");
   const [contact, setContact] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
+  const [consent, setConsent] = useState<boolean>(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "confirmed">("idle");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !contact) return;
+    if (!fullName || !contact || !consent) return;
     setStatus("submitting");
   };
 
@@ -94,7 +95,7 @@ export default function VipConciergeBooking() {
                     <span className="vip-transport__icon">{opt.icon}</span>
                     <span className="vip-transport__badge">{opt.badge}</span>
                   </div>
-                  <h4 className="vip-transport__name">{opt.title}</h4>
+                  <h3 className="vip-transport__name">{opt.title}</h3>
                   <p className="vip-transport__desc">{opt.desc}</p>
                 </button>
               ))}
@@ -171,13 +172,32 @@ export default function VipConciergeBooking() {
                 placeholder="Confidentiality requirements, dietary requests, or flight tail number"
               />
             </div>
+
+            <div className="field" style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginTop: "6px" }}>
+              <input
+                id="vip-consent"
+                name="consent"
+                type="checkbox"
+                required
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                style={{ width: "18px", height: "18px", marginTop: "2px", accentColor: "var(--accent)", flexShrink: 0 }}
+              />
+              <label htmlFor="vip-consent" style={{ fontSize: "13px", lineHeight: 1.45, color: "var(--ink-2)", fontWeight: 400, margin: 0 }}>
+                I consent to KAIROS Architectural Estates Oy processing my enquiry details in accordance with the{" "}
+                <a href="/privacy" style={{ color: "var(--ink)", textDecoration: "underline", fontWeight: 600 }}>
+                  Privacy Policy
+                </a>
+                .
+              </label>
+            </div>
           </div>
 
           <div className="form__foot">
             <button
               className="btn btn--full"
               type="submit"
-              disabled={status === "submitting" || !fullName || !contact}
+              disabled={status === "submitting" || !fullName || !contact || !consent}
             >
               {status === "submitting" ? "Reserving Itinerary..." : "Confirm VIP Viewing Request"}
             </button>

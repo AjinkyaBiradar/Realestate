@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap');
+/* Self-hosted fonts are loaded via next/font/google in layout.tsx with font-display: swap */
 
 /* Метрики запасного шрифта подогнаны, чтобы подмена ничего не двигала: font-display
    оставлен swap. optional обнулил бы CLS, но навсегда оставил бы страницу на системном
@@ -28,9 +28,9 @@
   size-adjust:101.5%;ascent-override:96%;descent-override:28%;line-gap-override:0%}
 
 :root{
-  --d:'Syne','Onest','Onest Fallback',sans-serif;
-  --serif:'Cinzel',serif;
-  --b:'Plus Jakarta Sans','Golos','Golos Fallback',sans-serif;
+  --d:var(--font-syne),'Onest','Onest Fallback',sans-serif;
+  --serif:var(--font-cinzel),serif;
+  --b:var(--font-jakarta),'Golos','Golos Fallback',sans-serif;
   --ink:#1d1c19; --ink-2:#4c4a44; --ink-3:#67635a;   /* 3.88:1 → 5.35:1, замер ниже */
   --paper:#f4f2ed; --paper-2:#eae7df; --card:#fffefb;
   --oak:#c8a877; --travertine:#e7e0d2; --stone:#9aa0a0; --bronze:#7c6a4f;
@@ -63,7 +63,7 @@ h3{font-size:clamp(19px,1.7vw,25px);letter-spacing:-.01em;line-height:1.2}
 p{margin:0 0 1em}
 a{color:inherit}
 .wrap{width:min(1240px,92vw);margin:0 auto}
-.sec{padding:var(--sp) 0}
+.sec{padding:var(--sp) 0;content-visibility:auto;contain-intrinsic-size:auto 700px}
 .eyebrow{font:500 12px/1 var(--b);letter-spacing:.16em;text-transform:uppercase;
   color:var(--ink-3);margin-bottom:20px}
 .lede{font-size:clamp(19px,1.7vw,23px);color:var(--ink-2);max-width:62ch}
@@ -761,12 +761,12 @@ footer.site a{color:var(--accent-dark)}
 
 /* 2. Solar Light Study Controller & Atmospheric Lighting */
 .sun-study{position:absolute;bottom:28px;right:clamp(16px,4vw,48px);z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
-.sun-study__bar{display:flex;align-items:center;gap:12px;background:rgba(18,20,26,.72);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.16);padding:6px 8px 6px 14px;border-radius:999px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.sun-study__bar{display:flex;align-items:center;gap:12px;background:rgba(14,16,22,.88);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.16);padding:6px 8px 6px 14px;border-radius:999px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
 .sun-study__header{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.85);font-family:var(--b)}
 .sun-study__indicator{width:6px;height:6px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px #f59e0b}
 .sun-study__title{font-weight:600;letter-spacing:.02em;color:#fff}
-.sun-study__time{font-family:var(--d);font-weight:700;color:#f59e0b;margin-right:4px}
-.sun-study__expand-btn{appearance:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.75);font-size:10.5px;padding:3px 8px;border-radius:999px;cursor:pointer;transition:all .2s ease}
+.sun-study__time{font-family:var(--d);font-weight:700;color:#fbbf24;margin-right:4px}
+.sun-study__expand-btn{appearance:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#f9fafb;font-size:10.5px;padding:3px 8px;border-radius:999px;cursor:pointer;transition:all .2s ease}
 .sun-study__expand-btn:hover{background:rgba(255,255,255,.2);color:#fff}
 .sun-study__tabs{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.3);padding:3px;border-radius:999px}
 .sun-study__tab{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.7);font:500 11px/1 var(--b);padding:5px 10px;border-radius:999px;cursor:pointer;transition:all .2s ease}
@@ -903,7 +903,7 @@ footer.site a{color:var(--accent-dark)}
 /* 2. Sustainable Architecture & Carbon Performance Tracker */
 .sustainability-tracker{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,3.5vw,36px);box-shadow:0 8px 30px rgba(0,0,0,.04)}
 .sustainability-tracker__header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:28px}
-.sustainability-badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#10b981;margin-bottom:6px}
+.sustainability-badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#065f46;margin-bottom:6px}
 .sustainability-title{font-size:clamp(22px,2.6vw,34px);font-family:var(--d);font-weight:700;color:var(--ink);margin:0}
 .sustainability-standards{display:flex;gap:8px;flex-wrap:wrap}
 .standard-chip{font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
@@ -913,6 +913,10 @@ footer.site a{color:var(--accent-dark)}
 .sustainability-card:hover{border-color:var(--ink-3);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.05)}
 .sustainability-card--active{border-color:#10b981;box-shadow:0 0 0 1px #10b981, 0 8px 24px rgba(16,185,129,.12)}
 .sustainability-card__val{font-size:clamp(24px,2.5vw,32px);font-family:var(--d);font-weight:700;line-height:1.1}
+.sustainability-card__val.text-emerald-400{color:#065f46}
+.sustainability-card__val.text-amber-400{color:#92400e}
+.sustainability-card__val.text-sky-400{color:#075985}
+footer.site a{display:inline-block;padding:5px 0}
 .sustainability-card__label{font-size:14px;font-weight:600;color:var(--ink)}
 .sustainability-card__sub{font-size:12.5px;color:var(--ink-2);line-height:1.45;margin:4px 0 0}
 

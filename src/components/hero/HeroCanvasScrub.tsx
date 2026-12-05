@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import ResponsiveImage from "@/components/ui/ResponsiveImage";
 
 export default function HeroCanvasScrub() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -226,14 +227,14 @@ export default function HeroCanvasScrub() {
 
   return (
     <>
-      <img
-        ref={posterRef}
+      <ResponsiveImage
+        imgRef={posterRef}
         className="hero__poster"
         id="heroPoster"
         src="/assets/hero/poster.jpg"
+        sizes="100vw"
+        priority
         alt="A two-level villa of dark timber and glass on the shore of a mirror-still lake in a pine forest at sunset"
-        fetchPriority="high"
-        decoding="async"
       />
       <canvas
         ref={canvasRef}

@@ -1,16 +1,61 @@
 /* eslint-disable @next/next/no-img-element */
+import dynamic from "next/dynamic";
 import AmbientSoundscape from "@/components/audio/AmbientSoundscape";
 import SunStudySimulator from "@/components/lighting/SunStudySimulator";
-import VicinityRadarMap from "@/components/map/VicinityRadarMap";
-import FloorplanDollhouse from "@/components/floorplan/FloorplanDollhouse";
-import CarbonEnergyTracker from "@/components/sustainability/CarbonEnergyTracker";
-import VipConciergeBooking from "@/components/concierge/VipConciergeBooking";
 import BrandLogo from "@/components/ui/BrandLogo";
+import ResponsiveImage from "@/components/ui/ResponsiveImage";
+
+const VicinityRadarMap = dynamic(() => import("@/components/map/VicinityRadarMap"), { ssr: false });
+const FloorplanDollhouse = dynamic(() => import("@/components/floorplan/FloorplanDollhouse"), { ssr: false });
+const CarbonEnergyTracker = dynamic(() => import("@/components/sustainability/CarbonEnergyTracker"), { ssr: false });
+const VipConciergeBooking = dynamic(() => import("@/components/concierge/VipConciergeBooking"), { ssr: false });
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "KAIROS Lakeside Sanctuary",
+      url: process.env.NEXT_PUBLIC_SITE_URL || "https://kairos-sanctuary.vercel.app",
+      logo: "/assets/favicon.svg",
+      email: "concierge@kairos-sanctuary.example",
+      telephone: "+358 9 4245 0810",
+    },
+    {
+      "@type": "RealEstateListing",
+      name: "KAIROS · Lakeside Sanctuary — 420 m² Dual Cantilever Pavilion",
+      description:
+        "Eight sustainable lakeside residences in an old-growth pine archipelago with private shoreline, cedar pier, and geothermal energy.",
+      url: process.env.NEXT_PUBLIC_SITE_URL || "https://kairos-sanctuary.vercel.app",
+      image: "/assets/og-kairos.jpg",
+      offers: {
+        "@type": "Offer",
+        price: 1250000,
+        priceCurrency: "USD",
+        availability: "https://schema.org/PreOrder",
+      },
+      itemOffered: {
+        "@type": "Residence",
+        name: "KAIROS 420 m² Dual Cantilever Lakeside Pavilion",
+        floorSize: {
+          "@type": "QuantitativeValue",
+          value: 420,
+          unitCode: "MTK",
+        },
+        numberOfRooms: 5,
+      },
+    },
+  ],
+};
 
 export default function Home() {
   return (
     <>
-      <a className="btn skip" href="#zayavka">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <a className="btn skip" href="#enquiry">
         Skip to the enquiry form
       </a>
 
@@ -29,26 +74,28 @@ export default function Home() {
             <a href="#sustainability">Ecology</a>
             <a href="#radar">Vicinity</a>
             <a href="#plan">Blueprint</a>
-            <a href="#cena">Acquisition</a>
+            <a href="#pricing">Acquisition</a>
           </div>
           <AmbientSoundscape />
-          <a className="btn nav__cta" href="#zayavka">
+          <a className="btn nav__cta" href="#enquiry" aria-label="Schedule Tour">
             <span className="btn-l">Schedule Tour</span>
-            <span className="btn-s">Tour</span>
+            <span className="btn-s" aria-hidden="true">Tour</span>
           </a>
         </div>
       </nav>
 
+      <main id="main">
+
       {/* ══ HERO SECTION ══ */}
       <header className="hero" id="hero" data-solar-phase="golden">
         <div className="hero__pin">
-          <img
+          <ResponsiveImage
             className="hero__poster"
             id="heroPoster"
             src="/assets/hero/poster.jpg"
+            sizes="100vw"
+            priority
             alt="A two-level villa of dark timber and glass on the shore of a mirror-still lake in a pine forest at sunset"
-            fetchPriority="high"
-            decoding="async"
           />
           <canvas
             className="hero__canvas"
@@ -90,7 +137,7 @@ export default function Home() {
                     <b>35 minutes</b>to capital heliport &amp; port
                   </div>
                 </div>
-                <a className="btn" href="#zayavka">
+                <a className="btn" href="#enquiry">
                   Schedule Private Viewing
                 </a>
               </div>
@@ -164,12 +211,10 @@ export default function Home() {
           <h2>Monolithic serenity from every vantage</h2>
           <div className="bento" style={{ marginTop: "38px" }}>
             <figure className="b-w">
-              <img
+              <ResponsiveImage
                 src="/assets/img/arch_front.220dc657.webp"
+                sizes="(max-width: 720px) 100vw, min(92vw, 1320px)"
                 alt="KAIROS villa from the water: two offset volumes of charred timber and glass on piers, water sliding off the deck edge"
-                loading="lazy"
-                width={1920}
-                height={1080}
               />
               <figcaption>
                 <b>Over the Water</b>The lower Shou Sugi Ban pavilion hovers
@@ -178,12 +223,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-h">
-              <img
+              <ResponsiveImage
                 src="/assets/img/arch_side.c41b6fba.webp"
+                sizes="(max-width: 720px) 100vw, 46vw"
                 alt="The end of the villa from above: the upper volume shifted off the lower one, cantilevers both ways"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>The Dual Cantilever</b>The upper timber volume shifts along
@@ -192,12 +235,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-h">
-              <img
+              <ResponsiveImage
                 src="/assets/img/arch_back.1373f273.webp"
+                sizes="(max-width: 720px) 100vw, 46vw"
                 alt="The villa from above the forest: two dark roofs below the crowns, the lake beyond"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Pines &amp; Topography</b>Viewed from the old-growth pine
@@ -208,12 +249,10 @@ export default function Home() {
           </div>
           <div className="bento" style={{ marginTop: "16px" }}>
             <figure className="b-a">
-              <img
+              <ResponsiveImage
                 src="/assets/img/int_living.1dc7ddf2.webp"
+                sizes="(max-width: 720px) 100vw, 54vw"
                 alt="The living room with a glass wall open onto the deck over the lake"
-                loading="lazy"
-                width={1600}
-                height={900}
               />
               <figcaption>
                 <b>Seamless Lake Continuation</b>A 12-meter motorized low-iron
@@ -222,12 +261,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-b">
-              <img
+              <ResponsiveImage
                 src="/assets/img/env_pier.4d91ef44.webp"
+                sizes="(max-width: 720px) 100vw, 38vw"
                 alt="A swimming raft on the mirror-still lake, the villa on piers behind"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Private Cedar Raft &amp; Pier</b>Crystal-clear Nordic swimming
@@ -235,12 +272,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-c">
-              <img
+              <ResponsiveImage
                 src="/assets/img/int_spa.3f81d5b0.webp"
+                sizes="(max-width: 720px) 100vw, 38vw"
                 alt="A soaking tub in dark stone by the glass wall facing the lake"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Waterfront Stone Spa</b>A sunken thermal bath in flamed granite
@@ -248,12 +283,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-d">
-              <img
+              <ResponsiveImage
                 src="/assets/img/env_dusk.2f5ec773.webp"
+                sizes="(max-width: 720px) 100vw, 54vw"
                 alt="The villa at dusk: two levels of warm light through the glass, reflected in the lake"
-                loading="lazy"
-                width={1600}
-                height={900}
               />
               <figcaption>
                 <b>Twilight Reflection</b>Hand-waxed smoked oak interiors glow
@@ -519,12 +552,10 @@ export default function Home() {
           <h2>Zero ambient noise. Only wind, water, and pine.</h2>
           <div className="bento" style={{ marginTop: "38px" }}>
             <figure className="b-d">
-              <img
+              <ResponsiveImage
                 src="/assets/img/env_forest.9c62fd40.webp"
+                sizes="(max-width: 720px) 100vw, 54vw"
                 alt="A pine forest with mist between the trunks"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Protected Old-Growth Forest</b>Century-old Scots pines and
@@ -533,12 +564,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-c">
-              <img
+              <ResponsiveImage
                 src="/assets/img/env_approach.5a91538f.webp"
+                sizes="(max-width: 720px) 100vw, 38vw"
                 alt="A winding stone path through the pines to the villa"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Organic Stone Approach</b>Curving pathways paved in local
@@ -546,12 +575,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-b">
-              <img
+              <ResponsiveImage
                 src="/assets/img/hero_terrace.dc94d0c7.webp"
+                sizes="(max-width: 720px) 100vw, 38vw"
                 alt="The villa’s deck cantilevered over the water, water spilling into the lake"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Cantilevered Water Terrace</b>Private sunset dining poised
@@ -559,12 +586,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-a">
-              <img
+              <ResponsiveImage
                 src="/assets/img/int_stair.a4b81c30.webp"
+                sizes="(max-width: 720px) 100vw, 54vw"
                 alt="The double-height living room with an open staircase by two storeys of glass"
-                loading="lazy"
-                width={1600}
-                height={900}
               />
               <figcaption>
                 <b>Double-Height Nordic Glazing</b>Floating oak staircase
@@ -582,12 +607,10 @@ export default function Home() {
           <h2>Every room oriented toward water and light</h2>
           <div className="bento" style={{ marginTop: "38px" }}>
             <figure className="b-a">
-              <img
+              <ResponsiveImage
                 src="/assets/img/int_kitchen.e1d4b5ae.webp"
+                sizes="(max-width: 720px) 100vw, 54vw"
                 alt="The kitchen with a monolithic dark stone island"
-                loading="lazy"
-                width={1600}
-                height={900}
               />
               <figcaption>
                 <b>The Monolithic Kitchen</b>A 4.2-meter island carved from
@@ -596,12 +619,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-b">
-              <img
+              <ResponsiveImage
                 src="/assets/img/int_bedroom.49f50a91.webp"
+                sizes="(max-width: 720px) 100vw, 38vw"
                 alt="An upper-level bedroom: a low platform bed facing the glass, a view over the crowns"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Master Penthouse Suite</b>Awaken elevated above the pine canopy
@@ -610,12 +631,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-c">
-              <img
+              <ResponsiveImage
                 src="/assets/img/int_spa.3f81d5b0.webp"
+                sizes="(max-width: 720px) 100vw, 38vw"
                 alt="The spa soaking tub with clear water in dark stone"
-                loading="lazy"
-                width={1280}
-                height={720}
               />
               <figcaption>
                 <b>Hydrotherapy &amp; Stone Bath</b>Honed basalt soaking tub,
@@ -624,12 +643,10 @@ export default function Home() {
               </figcaption>
             </figure>
             <figure className="b-d">
-              <img
+              <ResponsiveImage
                 src="/assets/img/int_living.1dc7ddf2.webp"
+                sizes="(max-width: 720px) 100vw, 54vw"
                 alt="The living room with a monolithic fireplace and a low modular sofa"
-                loading="lazy"
-                width={1600}
-                height={900}
               />
               <figcaption>
                 <b>The Great Pavilion</b>A suspended hearth of blackened steel,
@@ -822,12 +839,10 @@ export default function Home() {
         <div className="wrap">
           <div className="split">
             <figure style={{ margin: 0 }}>
-              <img
+              <ResponsiveImage
                 src="/assets/img/arch_front.220dc657.webp"
+                sizes="(max-width: 900px) 100vw, 46vw"
                 alt="KAIROS villa from the water: two storeys of dark timber and glass, water spilling off the deck edge"
-                loading="lazy"
-                width={1920}
-                height={1080}
                 style={{ borderRadius: "var(--r)" }}
               />
             </figure>
@@ -862,6 +877,18 @@ export default function Home() {
                   <p>biometric privacy perimeter</p>
                 </div>
               </div>
+              <p className="muted" style={{ marginTop: "20px", fontSize: "14px" }}>
+                Location: Korsö Pine Archipelago · 60.1699° N, 24.9384° E
+              </p>
+              <a
+                href="https://maps.google.com/?q=60.1699,24.9384"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--ghost"
+                style={{ marginTop: "12px", display: "inline-flex" }}
+              >
+                Open Archipelago Location in Maps ↗
+              </a>
             </div>
           </div>
 
@@ -905,7 +932,7 @@ export default function Home() {
       </section>
 
       {/* ══ PRICE + SCARCITY BAR ══ */}
-      <section className="sec" id="cena">
+      <section className="sec" id="pricing">
         <div className="wrap">
           <div className="split">
             <div>
@@ -931,7 +958,7 @@ export default function Home() {
               <p className="muted">
                 3 of 8 residences remain available. Two waterfront positions.
               </p>
-              <a className="btn" href="#zayavka" style={{ marginTop: "26px" }}>
+              <a className="btn" href="#enquiry" style={{ marginTop: "26px" }}>
                 Schedule Private Viewing
               </a>
             </div>
@@ -1006,7 +1033,7 @@ export default function Home() {
         <div className="wrap">
           <div className="band">
             <h2>Experience the sanctuary in person</h2>
-            <a className="btn" href="#zayavka">
+            <a className="btn" href="#enquiry">
               Schedule Private Viewing
             </a>
           </div>
@@ -1014,7 +1041,7 @@ export default function Home() {
       </section>
 
       {/* ══ LEAD CAPTURE FORM ══ */}
-      <section className="sec" id="zayavka">
+      <section className="sec" id="enquiry">
         <div className="wrap">
           <div className="split">
             <div>
@@ -1027,6 +1054,21 @@ export default function Home() {
                 grounds, waterfront pier, and complimentary luxury transfer from
                 the capital or regional private airport.
               </p>
+              <div style={{ marginTop: "24px", fontSize: "14px", color: "var(--ink-2)", lineHeight: 1.7 }}>
+                <p><strong style={{ color: "var(--ink)" }}>KAIROS Architectural Estates Oy</strong></p>
+                <p>
+                  Direct Concierge:{" "}
+                  <a href="tel:+358942450810" style={{ textDecoration: "underline", color: "var(--ink)" }}>
+                    +358 9 4245 0810
+                  </a>
+                </p>
+                <p>
+                  Email:{" "}
+                  <a href="mailto:concierge@kairos-sanctuary.example" style={{ textDecoration: "underline", color: "var(--ink)" }}>
+                    concierge@kairos-sanctuary.example
+                  </a>
+                </p>
+              </div>
             </div>
             <div>
               <VipConciergeBooking />
@@ -1034,6 +1076,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* ══ FOOTER ══ */}
       <footer className="site">
@@ -1063,14 +1106,28 @@ export default function Home() {
                 An exclusive enclave of eight sustainable residences set along an
                 old-growth pine archipelago.
               </p>
+              <p style={{ fontSize: "14px", marginTop: "12px", color: "rgba(242,239,233,.78)", lineHeight: 1.65 }}>
+                <strong>KAIROS Architectural Estates Oy</strong>
+                <br />
+                <a href="mailto:concierge@kairos-sanctuary.example">concierge@kairos-sanctuary.example</a>
+                {" · "}
+                <a href="tel:+358942450810">+358 9 4245 0810</a>
+                <br />
+                Korsö Pine Archipelago ·{" "}
+                <a href="https://maps.google.com/?q=60.1699,24.9384" target="_blank" rel="noopener noreferrer">
+                  60.1699° N, 24.9384° E ↗
+                </a>
+              </p>
             </div>
             <div>
               <p style={{ fontSize: "15px" }}>
-                <a href="#zayavka">Schedule a viewing</a>
+                <a href="#enquiry">Schedule a viewing</a>
                 <br />
                 <a href="#studio">Configure residence in 3D</a>
                 <br />
                 <a href="#plan">View spatial blueprint</a>
+                <br />
+                <a href="/privacy">Privacy Policy</a>
               </p>
             </div>
           </div>

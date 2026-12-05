@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import ResponsiveImage from "@/components/ui/ResponsiveImage";
+import type { ManagedImageSrc } from "@/lib/imageManifest";
 
 interface SpatialRoom {
   id: string;
@@ -10,7 +12,7 @@ interface SpatialRoom {
   ceiling: string;
   finish: string;
   orientation: string;
-  image: string;
+  image: ManagedImageSrc;
   description: string;
   features: string[];
 }
@@ -150,13 +152,12 @@ export default function FloorplanDollhouse() {
         <div className="dollhouse__viewport">
           {/* Main Visual Render with smooth overlay */}
           <div className="dollhouse__image-wrap">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <ResponsiveImage
               key={currentRoom.id}
               src={currentRoom.image}
               alt={currentRoom.name}
+              sizes="(max-width: 960px) 100vw, 58vw"
               className="dollhouse__photo"
-              loading="lazy"
             />
             <div className="dollhouse__overlay" />
 
@@ -179,6 +180,8 @@ export default function FloorplanDollhouse() {
                 <button
                   key={room.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => setActiveRoomId(room.id)}
                   className={`dollhouse__room-btn ${
                     isSelected ? "dollhouse__room-btn--active" : ""

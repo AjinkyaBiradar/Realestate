@@ -79,7 +79,7 @@ export default function SunStudySimulator() {
             onClick={() => setIsExpanded(!isExpanded)}
             className="sun-study__expand-btn"
             aria-expanded={isExpanded}
-            aria-label="Toggle solar telemetry panel"
+            aria-label={isExpanded ? "Close solar telemetry panel" : "Metrics — open solar telemetry panel"}
           >
             {isExpanded ? "Close" : "Metrics"}
           </button>

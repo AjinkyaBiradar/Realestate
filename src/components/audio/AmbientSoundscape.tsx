@@ -144,7 +144,8 @@ export default function AmbientSoundscape() {
       type="button"
       onClick={toggleSound}
       className="sound-toggle"
-      aria-label={isPlaying ? "Mute ambient sanctuary audio" : "Play ambient sanctuary audio"}
+      aria-pressed={isPlaying}
+      aria-label={isPlaying ? "Audio On — Mute ambient sanctuary audio" : "Audio Off — Play ambient sanctuary audio"}
       title={isPlaying ? "Mute Nordic water & pine soundscape" : "Play ambient sanctuary soundscape"}
     >
       <span className="sound-toggle__bars" aria-hidden="true">
